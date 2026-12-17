@@ -61,3 +61,10 @@ services:
 
 volumes:
   pgdata:
+    external: true
+    name: prodops-pgdata
+
+networks:
+  default:
+    external: true
+    name: prodops-net

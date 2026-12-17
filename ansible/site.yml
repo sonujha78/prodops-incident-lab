@@ -1,0 +1,37 @@
+- name: Prepare the lab host
+  hosts: lab
+  vars:
+    lab_user: "{{ lookup('env', 'USER') }}"
+  tasks:
+    - name: Install operations tools
+      become: true
+      ansible.builtin.apt:
+        name: [curl, jq, logrotate]
+        state: present
+
+    - name: Create backup and log directories
+      become: true
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ lab_user }}"
+        mode: "0750"
+      loop:
+        - /opt/prodops/backups
+        - /var/log/prodops
+
+    - name: Rotate lab logs
+      become: true
+      ansible.builtin.copy:
+        dest: /etc/logrotate.d/prodops
+        mode: "0644"
+        content: |
+          /var/log/prodops/*.log {
+              su {{ lab_user }} {{ lab_user }}
+              daily
+              rotate 7
+              size 10M
+              compress
+              missingok
+              notifempty
+          }
