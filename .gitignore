@@ -8,3 +8,4 @@ backups/
 *.key
 *.pem
 .github/modernize/
+nginx/upstream/
