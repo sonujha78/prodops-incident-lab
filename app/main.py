@@ -60,3 +60,10 @@ def read(order_id: int):
     if not order:
         raise HTTPException(404, "order not found")
     return order
+
+
+@app.get("/report")
+def report():
+    """Deliberately slow query: stands in for a heavy report that holds a database connection."""
+    store.query("SELECT pg_sleep(0.5)")
+    return {"status": "done"}

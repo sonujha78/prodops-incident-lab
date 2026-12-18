@@ -12,7 +12,8 @@ cache = redis.from_url(REDIS_URL, socket_connect_timeout=2)
 
 
 def query(sql, params=()):
-    with psycopg.connect(DB_URL, connect_timeout=2) as conn:
+    # prepare_threshold=None: required for PgBouncer transaction pooling
+    with psycopg.connect(DB_URL, connect_timeout=5, prepare_threshold=None) as conn:
         cur = conn.execute(sql, params)
         return cur.fetchone() if cur.description else None
 

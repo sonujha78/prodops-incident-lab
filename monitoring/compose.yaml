@@ -87,6 +87,12 @@ services:
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
 
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.20.1
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_NAME: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/orders?sslmode=disable
+
 volumes:
   prometheus-data:
   alertmanager-data:

@@ -11,12 +11,14 @@ x-app: &app
   restart: unless-stopped
   pull_policy: never
   environment:
-    DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/orders
+    DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@${DB_ADDR:-pgbouncer:6432}/orders
     REDIS_URL: redis://redis:6379/0
   depends_on:
     postgres:
       condition: service_healthy
     redis:
+      condition: service_healthy
+    pgbouncer:
       condition: service_healthy
 
 x-api-health: &api-health
@@ -28,6 +30,7 @@ x-api-health: &api-health
 services:
   postgres:
     image: postgres:16-alpine
+    command: ["postgres", "-c", "max_connections=20"]
     restart: unless-stopped
     environment:
       POSTGRES_USER: app
@@ -45,6 +48,20 @@ services:
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  pgbouncer:
+    build: ../pgbouncer
+    image: prodops-pgbouncer:local
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6432'"]
       interval: 5s
       retries: 10
 

@@ -31,3 +31,8 @@ def test_rejects_bad_quantity():
 def test_missing_order(monkeypatch):
     monkeypatch.setattr(store, "get_order", lambda _id: None)
     assert client.get("/orders/99").status_code == 404
+
+
+def test_report(monkeypatch):
+    monkeypatch.setattr(store, "query", lambda sql, params=(): None)
+    assert client.get("/report").json() == {"status": "done"}
