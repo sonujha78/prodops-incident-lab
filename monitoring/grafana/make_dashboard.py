@@ -22,7 +22,7 @@ def panel(title, kind, expr, x, y, w=12, h=8, unit=None, legend="", ds=PROM):
 panel("Service up (probe through Nginx)", "stat", 'probe_success{job="blackbox-api"}', 0, 0, 6, 4)
 panel("Probe latency", "timeseries", 'probe_duration_seconds{job="blackbox-api"}', 6, 0, 9, 8, "s")
 panel("5xx error rate %", "timeseries",
-      '100 * sum(rate(http_requests_total{status=~"5.."}[1m])) / sum(rate(http_requests_total[1m]))',
+      '(100 * sum(rate(http_requests_total{status=~"5.."}[1m])) / sum(rate(http_requests_total[1m]))) or vector(0)',
       15, 0, 9, 8, "percent")
 panel("Requests per second by status", "timeseries",
       "sum by (status) (rate(http_requests_total[1m]))", 0, 8, 12, 8, "reqps", "{{status}}")

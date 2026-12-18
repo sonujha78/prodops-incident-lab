@@ -72,6 +72,35 @@ for _ in 1 2 3 4 5; do
   fi
 done
 
+OLD_WORKER="$(grep '^WORKER_IMAGE=' "$ENVF" | cut -d= -f2)"
 set_env WORKER_IMAGE "$IMAGE"
 $DC up -d --no-deps worker >/dev/null 2>&1
+
+revert_all() {
+  log "WORKER GATE FAILED: $1"
+  write_upstream "$active"; reload_nginx
+  set_env WORKER_IMAGE "$OLD_WORKER"
+  $DC up -d --no-deps worker >/dev/null 2>&1
+  $DC stop "api-$new" >/dev/null 2>&1 || true
+  log "Rolled back to $active ($OLD_WORKER). Users were not affected."
+  exit 1
+}
+
+log "Worker gate: end-to-end order test, then 45s stability watch"
+sleep 3
+oid=$(curl -s -X POST localhost:8088/orders -H 'Content-Type: application/json' \
+  -d '{"item":"deploy-check","quantity":1}' | grep -o '[0-9]\+' | head -1 || true)
+status=pending
+for _ in $(seq 1 10); do
+  status=$(curl -s "localhost:8088/orders/${oid:-0}" | grep -o '"status":"[a-z]*"' | cut -d'"' -f4 || true)
+  [ "$status" = processed ] && break
+  sleep 1.5
+done
+[ "$status" = processed ] || revert_all "test order was not processed by the new worker"
+
+for _ in $(seq 1 9); do
+  sleep 5
+  wstate=$(docker inspect -f '{{.State.Status}} {{.RestartCount}}' prodops-worker-1 2>/dev/null || echo "missing 0")
+  [ "$wstate" = "running 0" ] || revert_all "worker unstable ($wstate)"
+done
 log "SUCCESS. Active: $new ($IMAGE). $active stays running for instant rollback."

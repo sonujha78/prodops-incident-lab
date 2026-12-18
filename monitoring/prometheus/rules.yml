@@ -21,20 +21,6 @@ groups:
           summary: "More than 5% of requests are failing with 5xx"
           runbook: "runbooks/01-bad-release.md"
 
-      - alert: ContainerRestarting
-        expr: changes(container_start_time_seconds{name=~"prodops-.+"}[10m]) > 2
-        labels:
-          severity: warning
-        annotations:
-          summary: "Container {{ $labels.name }} restarted more than twice in 10 minutes"
-
-      - alert: ContainerOOMKilled
-        expr: increase(container_oom_events_total{name=~"prodops-.+"}[5m]) > 0
-        labels:
-          severity: critical
-        annotations:
-          summary: "Container {{ $labels.name }} was killed for using too much memory"
-
       - alert: DiskWillFillSoon
         expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}[1h], 4 * 3600) < 0
         for: 10m
@@ -80,3 +66,21 @@ groups:
         annotations:
           summary: "Log volume is predicted to fill within 5 minutes"
           runbook: "runbooks/03-disk-full.md"
+
+      - alert: OOMKillDetected
+        expr: increase(node_vmstat_oom_kill[5m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "The kernel killed a process for running out of memory"
+          runbook: "runbooks/04-memory-leak.md"
+
+      - alert: ContainerMemoryNearLimit
+        expr: >
+          max_over_time((container_memory_working_set_bytes{name=~"prodops-.+"}
+          / (container_spec_memory_limit_bytes{name=~"prodops-.+"} > 0))[2m:15s]) > 0.9
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container {{ $labels.name }} is using more than 90% of its memory limit"
+          runbook: "runbooks/04-memory-leak.md"
