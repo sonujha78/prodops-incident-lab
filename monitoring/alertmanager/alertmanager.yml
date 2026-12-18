@@ -1,0 +1,11 @@
+route:
+  receiver: default
+  group_by: [alertname]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+
+receivers:
+  # No notification target yet: alerts are visible in the Alertmanager UI and Grafana.
+  # The "Discord notifications" step replaces this receiver.
+  - name: default

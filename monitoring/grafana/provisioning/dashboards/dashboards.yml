@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: prodops
+    folder: ProdOps
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
