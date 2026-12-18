@@ -1,6 +1,11 @@
 name: prodops
 
 x-app: &app
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
   restart: unless-stopped
   pull_policy: never
   environment:

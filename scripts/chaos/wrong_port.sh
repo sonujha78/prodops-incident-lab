@@ -7,4 +7,5 @@ host=$(grep -o 'api-[a-z]*' nginx/upstream/active.conf | head -1)
 printf 'upstream api {\n    server %s:9999;\n}\n' "$host" > nginx/upstream/active.conf
 $DC exec -T nginx nginx -t -q
 $DC exec -T nginx nginx -s reload
+sleep 1
 echo "Chaos applied: Nginx now points to $host:9999"

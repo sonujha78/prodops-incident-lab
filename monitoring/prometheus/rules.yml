@@ -60,3 +60,23 @@ groups:
           severity: warning
         annotations:
           summary: "Less than 10% of host memory is available"
+
+      - alert: LogVolumeFilling
+        expr: >
+          100 - 100 * node_filesystem_avail_bytes{mountpoint="/var/log/prodops"}
+          / node_filesystem_size_bytes{mountpoint="/var/log/prodops"} > 80
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Log volume is more than 80% full"
+          runbook: "runbooks/03-disk-full.md"
+
+      - alert: LogVolumeWillFillSoon
+        expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/var/log/prodops"}[3m], 300) < 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Log volume is predicted to fill within 5 minutes"
+          runbook: "runbooks/03-disk-full.md"
