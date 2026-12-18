@@ -5,3 +5,11 @@ modules:
     http:
       method: GET
       valid_status_codes: [200]
+  https_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      tls_config:
+        ca_file: /etc/blackbox/ca.crt

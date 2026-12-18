@@ -101,3 +101,21 @@ groups:
         annotations:
           summary: "Cannot connect to PostgreSQL"
           runbook: "runbooks/05-db-connections.md"
+
+      - alert: CertExpiringSoon
+        expr: (probe_ssl_earliest_cert_expiry{job="blackbox-tls"} - time()) < 7 * 86400
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "TLS certificate expires in less than 7 days"
+          runbook: "runbooks/06-tls-expiry.md"
+
+      - alert: TLSProbeFailing
+        expr: probe_success{job="blackbox-tls"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTPS check fails (expired certificate or TLS error)"
+          runbook: "runbooks/06-tls-expiry.md"

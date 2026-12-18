@@ -9,3 +9,4 @@ backups/
 *.pem
 .github/modernize/
 nginx/upstream/
+nginx/certs/

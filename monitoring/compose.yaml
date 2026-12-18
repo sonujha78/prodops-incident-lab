@@ -11,8 +11,7 @@ services:
     ports:
       - "127.0.0.1:9091:9090"
     volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      - ./prometheus:/etc/prometheus:ro
       - prometheus-data:/prometheus
 
   alertmanager:
@@ -30,6 +29,7 @@ services:
     command: ["--config.file=/etc/blackbox/blackbox.yml"]
     volumes:
       - ./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+      - ../nginx/certs/ca.crt:/etc/blackbox/ca.crt:ro
 
   node-exporter:
     image: prom/node-exporter:v1.12.1

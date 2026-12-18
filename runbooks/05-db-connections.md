@@ -19,7 +19,10 @@ Many requests fail with HTTP 500, sometimes even `/health`. Application logs say
 ## How it is detected
 - `HighErrorRate` and `ServiceDown` fired (symptom alerts).
 - `PostgresConnectionsHigh` (cause alert, usage above 80%) did NOT fire during the drill.
-  The metrics exporter uses the same database user and the same 20 slots, so it was starved too.
+  Real cause, found later while building incident 6: Prometheus was reading a stale copy of its
+  configuration (a single-file bind mount stops following a file that `sed -i` replaces), so the
+  PostgreSQL scrape job was never loaded. The alert was tested again after the fix.
+  A second risk remains: the exporter uses the same database user and the same 20 slots.
 
 ## Diagnosis (in this order)
 1. Confirm the error: `docker logs prodops-postgres-1 --tail 50 | grep "too many clients"`
