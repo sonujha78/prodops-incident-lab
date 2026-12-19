@@ -34,10 +34,11 @@ services:
   node-exporter:
     image: prom/node-exporter:v1.12.1
     restart: unless-stopped
-    command: ["--path.rootfs=/host"]
+    command: ["--path.rootfs=/host", "--collector.textfile.directory=/textfile"]
     pid: host
     volumes:
       - /:/host:ro,rslave
+      - /opt/prodops/metrics:/textfile:ro
 
   cadvisor:
     image: ghcr.io/google/cadvisor:v0.60.6

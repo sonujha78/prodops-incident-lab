@@ -119,3 +119,21 @@ groups:
         annotations:
           summary: "HTTPS check fails (expired certificate or TLS error)"
           runbook: "runbooks/06-tls-expiry.md"
+
+      - alert: BackupTooOld
+        expr: time() - backup_last_success_timestamp_seconds > 26 * 3600
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The last successful database backup is more than 26 hours old"
+          runbook: "runbooks/07-data-loss.md"
+
+      - alert: BackupMissing
+        expr: absent(backup_last_success_timestamp_seconds)
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No backup has ever been reported"
+          runbook: "runbooks/07-data-loss.md"

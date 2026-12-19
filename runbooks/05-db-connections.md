@@ -21,7 +21,7 @@ Many requests fail with HTTP 500, sometimes even `/health`. Application logs say
 - `PostgresConnectionsHigh` (cause alert, usage above 80%) did NOT fire during the drill.
   Real cause, found later while building incident 6: Prometheus was reading a stale copy of its
   configuration (a single-file bind mount stops following a file that `sed -i` replaces), so the
-  PostgreSQL scrape job was never loaded. NOT VERIFIED: PostgresConnectionsHigh did not fire in a test on 2026-12-18. Needs investigation.
+  PostgreSQL scrape job was never loaded. Verified on 2026-12-19: holding connections open up to about 95% usage made PostgresConnectionsHigh fire.
   A second risk remains: the exporter uses the same database user and the same 20 slots.
 
 ## Diagnosis (in this order)
