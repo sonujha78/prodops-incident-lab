@@ -30,7 +30,7 @@ jobs:
       - name: Gitleaks
         run: |
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 \
-            dir /repo --redact --no-banner
+            dir /repo --redact --no-banner --verbose
 
   build-scan-push:
     needs: [test, secret-scan]
