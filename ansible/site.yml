@@ -9,16 +9,17 @@
         name: [curl, jq, logrotate]
         state: present
 
-    - name: Create backup and log directories
+    - name: Create backup, metrics and log directories
       become: true
       ansible.builtin.file:
-        path: "{{ item }}"
+        path: "{{ item.path }}"
         state: directory
         owner: "{{ lab_user }}"
-        mode: "0750"
+        mode: "{{ item.mode }}"
       loop:
-        - /opt/prodops/backups
-        - /var/log/prodops
+        - { path: /opt/prodops/backups, mode: "0750" }
+        - { path: /opt/prodops/metrics, mode: "0755" }
+        - { path: /var/log/prodops, mode: "0750" }
 
     - name: Rotate lab logs
       become: true

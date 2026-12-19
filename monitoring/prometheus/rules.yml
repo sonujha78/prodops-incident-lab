@@ -137,3 +137,12 @@ groups:
         annotations:
           summary: "No backup has ever been reported"
           runbook: "runbooks/07-data-loss.md"
+
+      - alert: ConfigDriftDetected
+        expr: config_drift_detected == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Configuration drift detected by check {{ $labels.check }}"
+          runbook: "runbooks/09-config-drift.md"
