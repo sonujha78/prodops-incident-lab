@@ -339,8 +339,7 @@ seen to fire, and several of mine did not at first:
 ## How this was built
 
 I built it step by step on my own machine, committing after each working step (see the commit history), and ran
-every drill myself. I used an AI assistant (Claude) for scaffolding, review and troubleshooting, and the repository
-documents the places where that help had to be corrected by running the real thing.
+every drill myself. The repository documents the mistakes I hit along the way and how I fixed them.
 
 ## Cleaning up
 
